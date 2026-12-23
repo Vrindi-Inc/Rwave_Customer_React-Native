@@ -1,0 +1,2 @@
+export { AppSplash } from "./AppSplash";
+
