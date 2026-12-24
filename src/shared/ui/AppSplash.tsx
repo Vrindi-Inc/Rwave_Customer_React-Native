@@ -24,8 +24,8 @@ const WAVE_HEIGHT = 150;
 const LOGO_SIZE = 126;
 // The badge starts here so it lines up with the native splash logo.
 const LOGO_START_Y = 37;
-// Lets the native splash fade out first.
-const START_DELAY_MS = 250;
+// Must be longer than the native splash fade (NATIVE_FADE_MS in _layout.tsx).
+const START_DELAY_MS = 400;
 // The movement ends at 1400 ms; the rest is time to read the tagline.
 const FINISH_MS = 2000;
 // A frozen frame counts as this much at most, so slow phones don't skip the animation.
@@ -106,8 +106,12 @@ export function AppSplash({ tagline, onLogoShown, onFinished }: Props) {
         />
       </Animated.View>
 
-      <View style={styles.nameRow} accessible accessibilityLabel="RestaurantWave">
-        <Animated.Text style={[styles.name, nameStyle]} maxFontSizeMultiplier={1.2}>
+      <View style={styles.nameRow}>
+        <Animated.Text
+          style={[styles.name, nameStyle]}
+          maxFontSizeMultiplier={1.2}
+          accessibilityLabel="RestaurantWave"
+        >
           Restaurant
         </Animated.Text>
         {['W', 'a', 'v', 'e'].map((letter, index) => (
@@ -140,7 +144,12 @@ function HopLetter({ clock, letter, start }: HopLetterProps) {
   });
 
   return (
-    <Animated.Text style={[styles.name, styles.nameAccent, style]} maxFontSizeMultiplier={1.2}>
+    <Animated.Text
+      style={[styles.name, styles.nameAccent, style]}
+      maxFontSizeMultiplier={1.2}
+      accessible={false}
+      importantForAccessibility="no"
+    >
       {letter}
     </Animated.Text>
   );

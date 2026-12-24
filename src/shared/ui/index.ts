@@ -1,2 +1,2 @@
-export { AppSplash } from "./AppSplash";
-
+export { AppSplash } from './AppSplash';
+export { Button } from './Button';

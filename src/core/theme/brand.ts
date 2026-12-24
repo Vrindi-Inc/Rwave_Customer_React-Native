@@ -11,6 +11,10 @@ export const brand = {
 } as const;
 
 export const fonts = {
+  regular: Platform.select({
+    ios: "PlusJakartaSans-Regular",
+    default: "PlusJakartaSans_400Regular",
+  }),
   bold: Platform.select({
     ios: "PlusJakartaSans-Bold",
     default: "PlusJakartaSans_700Bold",
