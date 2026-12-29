@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 import { useSession } from "@/core/session/sessionStore";
 import { colors } from "@/core/theme/colors";
-import { AppSplash } from "@/shared/ui";
+import { AppSplash, OfflineBanner } from "@/shared/ui";
 import { startApp } from "@/workflows/startApp";
 
 // Short fade, so the native logo is gone before our badge moves.
@@ -49,9 +49,10 @@ export default function RootLayout() {
           <Stack.Screen name="(auth)/welcome" />
         </Stack.Protected>
         <Stack.Protected guard={isSignedIn}>
-          <Stack.Screen name="(main)/index" />
+          <Stack.Screen name="(main)" />
         </Stack.Protected>
       </Stack>
+      <OfflineBanner />
     </>
   );
 }

@@ -46,7 +46,16 @@
           ]
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "./plugins/withHttpApi",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "RestaurantWave uses your location to show restaurants near you.",
+          "locationAlwaysPermission": false,
+          "locationAlwaysAndWhenInUsePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

@@ -8,6 +8,7 @@ type Props = {
   title: string;
   onPress: () => void;
   variant?: 'primary' | 'outline';
+  size?: 'normal' | 'small';
   icon?: ReactNode;
   loading?: boolean;
   disabled?: boolean;
@@ -17,6 +18,7 @@ export function Button({
   title,
   onPress,
   variant = 'primary',
+  size = 'normal',
   icon,
   loading = false,
   disabled = false,
@@ -30,9 +32,11 @@ export function Button({
       accessibilityLabel={title}
       accessibilityState={{ disabled: isBlocked, busy: loading }}
       disabled={isBlocked}
+      hitSlop={size === 'small' ? 4 : 0}
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
+        size === 'small' && styles.small,
         isPrimary ? styles.primary : styles.outline,
         pressed && (isPrimary ? styles.primaryPressed : styles.outlinePressed),
         disabled && !loading && styles.disabled,
@@ -43,7 +47,7 @@ export function Button({
       ) : (
         <>
           {icon}
-          <Text style={[styles.title, isPrimary && styles.primaryTitle]}>{title}</Text>
+          <Text style={[styles.title, size === 'small' && styles.smallTitle, isPrimary && styles.primaryTitle]}>{title}</Text>
         </>
       )}
     </Pressable>
@@ -61,6 +65,7 @@ const styles = StyleSheet.create({
     gap: 11,
     borderRadius: 14,
   },
+  small: { minHeight: 36, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 10 },
   primary: {
     backgroundColor: colors.primary,
     boxShadow: '0px 6px 16px rgba(212, 72, 30, 0.25)',
@@ -70,5 +75,6 @@ const styles = StyleSheet.create({
   outlinePressed: { backgroundColor: colors.pressed },
   disabled: { opacity: 0.5 },
   title: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 22, color: colors.text },
+  smallTitle: { fontSize: 13, lineHeight: 20 },
   primaryTitle: { color: colors.onPrimary },
 });

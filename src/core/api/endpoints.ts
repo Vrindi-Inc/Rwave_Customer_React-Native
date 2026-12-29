@@ -1,7 +1,10 @@
 import { env } from '@/core/config/env';
 
-// Add the paths of our API service here when they are ready, for example:
-// export const endpoints = { stores: '/api/v1/stores' } as const;
+/** The paths of our API service. They come after EXPO_PUBLIC_API_SERVICE_BASE_URL. */
+export const endpoints = {
+  restaurants: '/restaurants',
+  addresses: '/addresses',
+} as const;
 
 export function apiUrl(path: string) {
   if (!env.apiServiceBaseUrl) {

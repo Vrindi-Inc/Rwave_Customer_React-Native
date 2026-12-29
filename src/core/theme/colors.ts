@@ -4,6 +4,7 @@ export const colors = {
   surface: '#FFFFFF',
   primary: '#D4481E',
   primaryPressed: '#B83C17',
+  primarySoft: '#FBE9E2',
   onPrimary: '#FFFFFF',
   text: '#1E2433',
   textMuted: '#676D7C',
@@ -12,5 +13,6 @@ export const colors = {
   pressed: '#F1EEE6',
   error: '#B3261E',
   brandBlue: '#2B4A8B',
+  brandBlueSoft: '#E6ECF7',
   brandGreen: '#6E8B3D',
 } as const;
