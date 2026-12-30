@@ -195,7 +195,9 @@ export function RestaurantPage({ storeId, onBack, onComingSoon, note }: Props) {
       )}
       <MenuSheet
         visible={isMenuOpen}
+        restaurantName={page?.details.name ?? ''}
         sections={allSections ?? []}
+        activeKey={activeKey}
         onSelect={showSection}
         onClose={() => setIsMenuOpen(false)}
       />
@@ -255,7 +257,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.extraBold,
     fontSize: 17,
     lineHeight: 24,
-    color: colors.text,
+    color: colors.primary,
   },
   count: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, color: colors.textMuted },
   description: {

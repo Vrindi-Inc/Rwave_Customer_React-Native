@@ -18,6 +18,7 @@ export function RestaurantInfo({ details, children }: Props) {
     { value: details.deliveryFee, label: 'delivery' },
     { value: details.minimumOrder, label: 'min. order' },
   ].filter((fact) => fact.value);
+  const { deliveryDistance, deliveryZipCodes } = details;
 
   return (
     <View style={styles.card}>
@@ -63,6 +64,18 @@ export function RestaurantInfo({ details, children }: Props) {
           {details.isPickupEnabled && ' · pickup available'}
         </Text>
       </View>
+
+      {(deliveryDistance || deliveryZipCodes.length > 0) && (
+        <View style={styles.address}>
+          <Icon name="map" size={14} color={colors.textMuted} />
+          <View style={styles.area}>
+            {deliveryDistance && <Text style={styles.text}>Delivers up to {deliveryDistance}</Text>}
+            {deliveryZipCodes.length > 0 && (
+              <Text style={styles.text}>Delivery zip codes: {deliveryZipCodes.join(', ')}</Text>
+            )}
+          </View>
+        </View>
+      )}
 
       {children}
     </View>
@@ -126,5 +139,6 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   address: { flexDirection: 'row', gap: 6 },
+  area: { flex: 1, marginTop: -2, gap: 2 },
   addressText: { flex: 1, marginTop: -2 },
 });

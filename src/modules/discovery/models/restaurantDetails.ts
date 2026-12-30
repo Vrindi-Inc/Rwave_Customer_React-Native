@@ -14,6 +14,8 @@ type OrderRule = {
   enabled: string;
   orderAmount: string | null;
   extraCharge: string | null;
+  maxDistance: string | null;
+  includedZipCodes: string[] | null;
   distanceCharges: { extraCharge: string }[] | null;
 };
 
@@ -50,6 +52,10 @@ export type RestaurantDetails = {
   prepMinutes: string | null;
   deliveryFee: string | null;
   minimumOrder: string | null;
+  /** "3 miles": how far the restaurant delivers. */
+  deliveryDistance: string | null;
+  /** The restaurant delivers only here. Empty when it does not use zip codes. */
+  deliveryZipCodes: string[];
 };
 
 export function money(currency: string, amount: number) {
@@ -69,6 +75,8 @@ export function toRestaurantDetails(
     restaurant.timeZoneId,
     now,
   );
+  const area = deliveryRule(configuration, 'Delivery Area');
+  const miles = Number(area?.maxDistance);
   const minimum = deliveryRule(configuration, 'Minimum Delivery Amount')?.orderAmount;
 
   return {
@@ -85,6 +93,8 @@ export function toRestaurantDetails(
     prepMinutes: prepMinutes(configuration, restaurant.fulfilment),
     deliveryFee: deliveryFee(configuration),
     minimumOrder: Number(minimum) > 0 ? money(currency, Number(minimum)) : null,
+    deliveryDistance: miles > 0 ? `${miles} ${miles === 1 ? 'mile' : 'miles'}` : null,
+    deliveryZipCodes: area?.includedZipCodes ?? [],
   };
 }
 
