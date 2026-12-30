@@ -35,7 +35,7 @@ export function TitleBar({ title, onCart }: { title: string; onCart: () => void 
 
 type RoundButtonProps = { icon: IconName; label: string; onPress: () => void };
 
-function RoundButton({ icon, label, onPress }: RoundButtonProps) {
+export function RoundButton({ icon, label, onPress }: RoundButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"

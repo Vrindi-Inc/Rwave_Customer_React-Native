@@ -8,4 +8,4 @@ export { EmptyPage } from './EmptyPage';
 export { Icon, type IconName } from './Icon';
 export { OfflineBanner } from './OfflineBanner';
 export { TextField } from './TextField';
-export { TitleBar, TopBar } from './TopBar';
+export { RoundButton, TitleBar, TopBar } from './TopBar';

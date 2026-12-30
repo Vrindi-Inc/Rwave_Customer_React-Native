@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { fonts } from '@/core/theme/brand';
 import { colors } from '@/core/theme/colors';
@@ -6,7 +6,9 @@ import { Icon } from '@/shared/ui';
 
 import { cityText, initials, type Restaurant } from '../models/restaurant';
 
-export function RestaurantCard({ restaurant }: { restaurant: Restaurant }) {
+type Props = { restaurant: Restaurant; onPress: () => void };
+
+export function RestaurantCard({ restaurant, onPress }: Props) {
   const isOpen = restaurant.acceptingOrdersStatus === 'Open';
   const services = [
     restaurant.isDeliveryEnabled && 'Delivery',
@@ -14,7 +16,12 @@ export function RestaurantCard({ restaurant }: { restaurant: Restaurant }) {
   ].filter(Boolean);
 
   return (
-    <View style={styles.card} accessible>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityHint="Opens the restaurant"
+      onPress={onPress}
+      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+    >
       {/* The API has no photo and no logo yet, so the card shows an icon and the initials. */}
       <View style={[styles.photo, !isOpen && styles.closed]}>
         {isOpen ? (
@@ -42,7 +49,7 @@ export function RestaurantCard({ restaurant }: { restaurant: Restaurant }) {
           </View>
         </View>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -54,6 +61,7 @@ const styles = StyleSheet.create({
     borderColor: colors.divider,
     backgroundColor: colors.surface,
   },
+  pressed: { opacity: 0.8 },
   photo: {
     height: 150,
     alignItems: 'center',

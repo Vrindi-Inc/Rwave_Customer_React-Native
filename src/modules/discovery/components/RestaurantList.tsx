@@ -9,8 +9,10 @@ import { useRestaurants } from '../hooks/useRestaurants';
 import { groupByCity } from '../models/restaurant';
 import { RestaurantCard } from './RestaurantCard';
 
+type Props = { header: ReactElement; onOpen: (storeId: string) => void };
+
 /** All restaurants from the API, by city. The header is shown above them. */
-export function RestaurantList({ header }: { header: ReactElement }) {
+export function RestaurantList({ header, onOpen }: Props) {
   const { restaurants, isLoading, hasFailed, reload } = useRestaurants();
   const isFirstLoad = isLoading && restaurants === null;
 
@@ -53,7 +55,7 @@ export function RestaurantList({ header }: { header: ReactElement }) {
       )}
       renderItem={({ item }) => (
         <View style={styles.item}>
-          <RestaurantCard restaurant={item} />
+          <RestaurantCard restaurant={item} onPress={() => onOpen(item.storeId)} />
         </View>
       )}
       ListEmptyComponent={

@@ -1,5 +1,5 @@
 export type SignInMode = 'signin' | 'signup';
-export type SignInProvider = 'microsoft' | 'google' | 'apple';
+export type SignInProvider = 'google' | 'apple';
 
 export type SignInRequest = {
   mode: SignInMode;

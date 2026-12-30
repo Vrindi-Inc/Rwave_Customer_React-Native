@@ -5,7 +5,6 @@ import { Button } from '@/shared/ui';
 import type { SignInProvider } from '../models/signIn';
 
 const providers = {
-  microsoft: { name: 'Microsoft', logo: require('@/assets/images/auth/microsoft.svg') },
   google: { name: 'Google', logo: require('@/assets/images/auth/google.svg') },
   apple: { name: 'Apple', logo: require('@/assets/images/auth/apple.svg') },
 };

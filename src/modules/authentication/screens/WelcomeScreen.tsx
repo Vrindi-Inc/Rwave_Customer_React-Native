@@ -10,7 +10,7 @@ import { ProviderButton } from '../components/ProviderButton';
 import { useSignIn } from '../hooks/useSignIn';
 import type { SignInProvider } from '../models/signIn';
 
-const providers: SignInProvider[] = ['microsoft', 'google', 'apple'];
+const providers: SignInProvider[] = ['google', 'apple'];
 
 export function WelcomeScreen() {
   const insets = useSafeAreaInsets();

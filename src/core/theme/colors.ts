@@ -12,6 +12,8 @@ export const colors = {
   divider: '#E6E2D9',
   pressed: '#F1EEE6',
   error: '#B3261E',
+  success: '#4A6B1F',
+  successSoft: '#EAF1DD',
   brandBlue: '#2B4A8B',
   brandBlueSoft: '#E6ECF7',
   brandGreen: '#6E8B3D',

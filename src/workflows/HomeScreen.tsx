@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { RestaurantList } from '@/modules/discovery';
@@ -6,8 +7,13 @@ import { OrderSelector } from '@/modules/ordering';
 
 /** Everything on Home scrolls together: the order choice, the location, then the restaurants. */
 export function HomeScreen() {
+  const router = useRouter();
+
   return (
     <RestaurantList
+      onOpen={(storeId) =>
+        router.navigate({ pathname: '/restaurant/[storeId]', params: { storeId } })
+      }
       header={
         <>
           <View style={styles.selectors}>

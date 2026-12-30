@@ -1,6 +1,7 @@
 export { AddressForm } from './components/AddressForm';
 export { CurrentLocationButton } from './components/CurrentLocationButton';
 export { LocationCard } from './components/LocationCard';
+export { LocationNote } from './components/LocationNote';
 export { LocationSelector } from './components/LocationSelector';
 export { LocationSheet } from './components/LocationSheet';
 export { PinOnMapRow } from './components/PinOnMapRow';

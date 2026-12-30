@@ -11,9 +11,13 @@ const CALLBACK_URL = 'restaurantwave://auth/callback';
 
 /**
  * Opens a provider's own page directly. Add a line only after that provider is set up
- * in Entra, for example google: 'google'. Without a line, the normal Entra page opens.
+ * in Entra. Without a line, the normal Entra page opens.
  */
-const domainHints: Partial<Record<SignInProvider, string>> = { apple: 'apple' };
+const domainHints: Partial<Record<SignInProvider, string>> = {
+  apple: 'apple',
+  // Capital G: Entra refuses 'google'.
+  google: 'Google',
+};
 
 function randomText() {
   const bytes = Array.from(Crypto.getRandomBytes(32), (byte) => String.fromCharCode(byte));

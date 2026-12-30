@@ -10,7 +10,7 @@ import { AppHeader } from '@/workflows/AppHeader';
 import { OrderSheet } from '@/workflows/OrderSheet';
 
 const tabs: { name: string; title: string; icon: IconName }[] = [
-  { name: 'index', title: 'Home', icon: 'home' },
+  { name: '(home)', title: 'Home', icon: 'home' },
   { name: 'search', title: 'Search', icon: 'search' },
   { name: 'offers', title: 'Offers', icon: 'offers' },
   { name: 'orders', title: 'Orders', icon: 'orders' },
@@ -27,9 +27,7 @@ export default function MainLayout() {
     <>
       <Tabs
         screenOptions={{
-          header: ({ route, options }) => (
-            <AppHeader title={route.name === 'index' ? undefined : options.title} />
-          ),
+          header: ({ options }) => <AppHeader title={options.title} />,
           sceneStyle: { backgroundColor: colors.background },
           tabBarActiveTintColor: colors.brandBlue,
           tabBarInactiveTintColor: colors.textMuted,
@@ -46,6 +44,8 @@ export default function MainLayout() {
             name={name}
             options={{
               title,
+              // Home has its own pages, and each one has its own header.
+              headerShown: name !== '(home)',
               tabBarIcon: ({ focused }) => (
                 <View style={styles.icon}>
                   {focused && <View style={styles.activeLine} />}
