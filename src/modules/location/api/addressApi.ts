@@ -5,7 +5,9 @@ import type { Address, AddressType } from '../models/location';
 
 /** An address with the names that the API uses. */
 type AddressAnswer = {
-  id: string;
+  /** The API names its IDs like storeId. */
+  addressId?: string;
+  id?: string;
   /** "Home", "Work" or "Other". */
   type: string;
   label: string | null;
@@ -24,7 +26,12 @@ type AddressAnswer = {
 export const addressApi = {
   getAll: async (): Promise<Address[]> => {
     const { items } = await callApi<{ items: AddressAnswer[] }>(endpoints.addresses);
-    return items.map(toAddress);
+    return items.map((answer) => {
+      const id = answer.addressId ?? answer.id;
+      // Without its ID an address cannot be chosen, changed or found again.
+      if (!id) throw new Error('The API sent an address without an ID.');
+      return toAddress(answer, id);
+    });
   },
 
   /** Adds or updates. The API uses the latitude and longitude to save the miles to every restaurant. */
@@ -47,7 +54,8 @@ export const addressApi = {
         isDefault: address.isDefault ?? false,
       },
     });
-    return toAddress(answer);
+    // The app made this ID, so it does not need the one in the answer.
+    return toAddress(answer, address.id);
   },
 
   remove: async (id: string) => {
@@ -62,10 +70,10 @@ export const addressApi = {
 
 const types: AddressType[] = ['home', 'work', 'other'];
 
-function toAddress(answer: AddressAnswer): Address {
+function toAddress(answer: AddressAnswer, id: string): Address {
   const type = types.find((known) => known === answer.type.toLowerCase()) ?? 'other';
   return {
-    id: answer.id,
+    id,
     type,
     label: answer.label || answer.type,
     street: answer.addressLine1,

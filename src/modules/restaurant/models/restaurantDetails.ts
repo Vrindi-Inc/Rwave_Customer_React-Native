@@ -48,8 +48,9 @@ export type RestaurantDetails = {
   hoursText: string;
   isPickupEnabled: boolean;
   isDeliveryEnabled: boolean;
-  /** "20–60": from the fastest to the slowest of pickup and delivery. */
-  prepMinutes: string | null;
+  /** How long a pickup or a delivery order takes. */
+  pickupMinutes: number | null;
+  deliveryMinutes: number | null;
   deliveryFee: string | null;
   minimumOrder: string | null;
   /** "3 miles": how far the restaurant delivers. */
@@ -90,7 +91,8 @@ export function toRestaurantDetails(
     hoursText,
     isPickupEnabled: restaurant.fulfilment.isPickupEnabled,
     isDeliveryEnabled: restaurant.fulfilment.isDeliveryEnabled,
-    prepMinutes: prepMinutes(configuration, restaurant.fulfilment),
+    pickupMinutes: minutesOf(configuration, 'BusinessHoursDeltaInMinutesForPickup'),
+    deliveryMinutes: minutesOf(configuration, 'BusinessHoursDeltaInMinutes'),
     deliveryFee: deliveryFee(configuration),
     minimumOrder: Number(minimum) > 0 ? money(currency, Number(minimum)) : null,
     deliveryDistance: miles > 0 ? `${miles} ${miles === 1 ? 'mile' : 'miles'}` : null,
@@ -106,21 +108,10 @@ function deliveryRule({ orderRules }: ConfigurationAnswer, title: string) {
   );
 }
 
-/** The API has one preparation time for pickup and one for delivery. */
-function prepMinutes(
-  { settings }: ConfigurationAnswer,
-  { isPickupEnabled, isDeliveryEnabled }: RestaurantAnswer['fulfilment'],
-) {
-  const minutesOf = (name: string) => Number(settings.find(({ key }) => key === name)?.value);
-  const minutes = [
-    isPickupEnabled ? minutesOf('BusinessHoursDeltaInMinutesForPickup') : 0,
-    isDeliveryEnabled ? minutesOf('BusinessHoursDeltaInMinutes') : 0,
-  ].filter((value) => value > 0);
-  if (minutes.length === 0) return null;
-
-  const low = Math.min(...minutes);
-  const high = Math.max(...minutes);
-  return low === high ? `${low}` : `${low}–${high}`;
+/** The restaurant's own time for an order. null when it is not in the configuration. */
+function minutesOf({ settings }: ConfigurationAnswer, name: string) {
+  const minutes = Number(settings.find(({ key }) => key === name)?.value);
+  return minutes > 0 ? minutes : null;
 }
 
 /** The charge by distance comes before the fixed charge. "$3.00", or "$3.00–$5.00". */

@@ -14,6 +14,7 @@ import {
 } from '../models/itemOptions';
 import { itemPrice, tidy, type MenuItem } from '../models/menu';
 import { money, type RestaurantDetails } from '../models/restaurantDetails';
+import { waitTime, type ChosenOrder } from '../models/waitTime';
 import { OptionGroupCard } from './OptionGroupCard';
 
 const MAX_QUANTITY = 99;
@@ -21,12 +22,13 @@ const MAX_QUANTITY = 99;
 type Props = {
   item: MenuItem;
   restaurant: RestaurantDetails;
+  order: ChosenOrder | null;
   onAddToCart: () => void;
   onClose: () => void;
 };
 
 /** One menu item with its choices, over the restaurant page. */
-export function ItemSheet({ item, restaurant, onAddToCart, onClose }: Props) {
+export function ItemSheet({ item, restaurant, order, onAddToCart, onClose }: Props) {
   const [selection, setSelection] = useState(() => defaultSelection(item));
   const [quantity, setQuantity] = useState(1);
   const [instructions, setInstructions] = useState('');
@@ -35,6 +37,7 @@ export function ItemSheet({ item, restaurant, onAddToCart, onClose }: Props) {
   const name = tidy(item.name);
   const price = itemPrice(item, currency);
   const groups = visibleGroups(item, selection);
+  const wait = waitTime(restaurant, order);
   const canAdd = isComplete(groups, selection);
   const total = money(currency, unitPrice(item, groups, selection) * quantity);
 
@@ -84,10 +87,10 @@ export function ItemSheet({ item, restaurant, onAddToCart, onClose }: Props) {
         </Text>
         <View style={styles.badges}>
           <Text style={styles.available}>Available</Text>
-          {item.prepMinutes !== null && item.prepMinutes > 0 && (
-            <View style={styles.prep}>
+          {wait && (
+            <View style={styles.wait}>
               <Icon name="clock" size={14} color={colors.textMuted} />
-              <Text style={styles.small}>~{item.prepMinutes} min prep</Text>
+              <Text style={styles.small}>{wait.text}</Text>
             </View>
           )}
         </View>
@@ -191,7 +194,7 @@ const styles = StyleSheet.create({
     color: colors.success,
     backgroundColor: colors.successSoft,
   },
-  prep: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  wait: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   description: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, color: colors.text },
   small: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted },
   label: { fontFamily: fonts.bold, fontSize: 14, lineHeight: 21, color: colors.text },

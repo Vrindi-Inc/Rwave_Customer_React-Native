@@ -8,6 +8,7 @@ import { Icon, LoadFailed, RoundButton, SearchField } from '@/shared/ui';
 
 import { useRestaurantPage } from '../hooks/useRestaurantPage';
 import { searchSections, type MenuItem } from '../models/menu';
+import type { ChosenOrder } from '../models/waitTime';
 import { CategoryBar } from '../components/CategoryBar';
 import { ItemSheet } from '../components/ItemSheet';
 import { MenuCategory } from '../components/MenuCategory';
@@ -17,6 +18,8 @@ import { MenuSkeleton, RestaurantInfoSkeleton } from '../components/RestaurantSk
 
 type Props = {
   storeId: string;
+  /** Pickup or delivery, or null when the customer has not chosen yet. */
+  order: ChosenOrder | null;
   onBack: () => void;
   /** Temporary, until favourites and the cart are built. */
   onComingSoon: () => void;
@@ -25,7 +28,7 @@ type Props = {
 };
 
 /** One restaurant: its details, then its menu by category. */
-export function RestaurantPage({ storeId, onBack, onComingSoon, note }: Props) {
+export function RestaurantPage({ storeId, order, onBack, onComingSoon, note }: Props) {
   const insets = useSafeAreaInsets();
   const { details, sections: allSections, hasFailed, reload } = useRestaurantPage(storeId);
   const [search, setSearch] = useState('');
@@ -134,7 +137,11 @@ export function RestaurantPage({ storeId, onBack, onComingSoon, note }: Props) {
             <RoundButton icon="cart" label="Cart" onPress={onComingSoon} />
           </View>
 
-          {details && <RestaurantInfo details={details}>{note}</RestaurantInfo>}
+          {details && (
+            <RestaurantInfo details={details} order={order}>
+              {note}
+            </RestaurantInfo>
+          )}
           {!details && !hasFailed && <RestaurantInfoSkeleton />}
           {!isLoaded && !hasFailed && <MenuSkeleton />}
           {!isLoaded && hasFailed && (
@@ -221,6 +228,7 @@ export function RestaurantPage({ storeId, onBack, onComingSoon, note }: Props) {
         <ItemSheet
           item={openItem}
           restaurant={details}
+          order={order}
           onAddToCart={onComingSoon}
           onClose={() => setOpenItem(null)}
         />

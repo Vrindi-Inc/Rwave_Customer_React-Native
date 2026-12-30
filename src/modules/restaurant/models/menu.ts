@@ -8,7 +8,6 @@ type ItemBase = {
   description: string | null;
   /** Null when the price depends on the variant. */
   basePrice: number | null;
-  prepMinutes: number | null;
   isAvailable: boolean;
   sortOrder: number;
   variants: Variant[];

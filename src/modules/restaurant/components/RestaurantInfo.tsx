@@ -6,13 +6,15 @@ import { colors } from '@/core/theme/colors';
 import { Icon, InitialsLogo } from '@/shared/ui';
 
 import type { RestaurantDetails } from '../models/restaurantDetails';
+import { waitTime, type ChosenOrder } from '../models/waitTime';
 
-type Props = { details: RestaurantDetails; children?: ReactNode };
+type Props = { details: RestaurantDetails; order: ChosenOrder | null; children?: ReactNode };
 
 /** The white card on top of the restaurant page. */
-export function RestaurantInfo({ details, children }: Props) {
+export function RestaurantInfo({ details, order, children }: Props) {
+  const wait = waitTime(details, order);
   const facts = [
-    { value: details.prepMinutes, label: 'minutes' },
+    { value: wait?.minutes, label: wait?.label },
     { value: details.city, label: `${details.state} store` },
     { value: details.deliveryFee, label: 'delivery' },
     { value: details.minimumOrder, label: 'min. order' },
