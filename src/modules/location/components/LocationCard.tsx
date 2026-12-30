@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { fonts } from "@/core/theme/brand";
 import { colors } from "@/core/theme/colors";
-import { Button, Icon } from "@/shared/ui";
+import { Button, Icon, IconTile } from "@/shared/ui";
 
 import { useCurrentLocation } from "../hooks/useCurrentLocation";
 import { useLocation } from "../hooks/useLocation";
@@ -18,9 +18,9 @@ export function LocationCard() {
 
   return (
     <View style={styles.card}>
-      <View style={styles.icon}>
+      <IconTile color={colors.brandBlue} size={42}>
         <Icon name="pin" size={20} color={colors.surface} />
-      </View>
+      </IconTile>
       <View style={styles.body}>
         <Text style={styles.title}>Location not set</Text>
         <Text style={styles.text}>
@@ -56,14 +56,6 @@ const styles = StyleSheet.create({
     borderColor: colors.divider,
     backgroundColor: colors.surface,
     backgroundImage: `linear-gradient(135deg, ${colors.brandBlueSoft} 0%, ${colors.surface} 70%)`,
-  },
-  icon: {
-    width: 42,
-    height: 42,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 12,
-    backgroundColor: colors.brandBlue,
   },
   body: { flex: 1, gap: 10 },
   title: {

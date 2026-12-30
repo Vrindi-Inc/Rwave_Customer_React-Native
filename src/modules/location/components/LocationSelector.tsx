@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { fonts } from '@/core/theme/brand';
 import { colors } from '@/core/theme/colors';
-import { Icon } from '@/shared/ui';
+import { Icon, IconTile } from '@/shared/ui';
 
 import { useLocation } from '../hooks/useLocation';
 
@@ -21,9 +21,9 @@ export function LocationSelector() {
       onPress={openSheet}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <View style={styles.pin}>
+      <IconTile color={colors.primarySoft} size={34} round>
         <Icon name="pin" size={16} color={colors.primary} />
-      </View>
+      </IconTile>
       <View style={styles.texts}>
         <Text style={styles.label} numberOfLines={1}>
           {label}
@@ -42,14 +42,6 @@ export function LocationSelector() {
 const styles = StyleSheet.create({
   row: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10 },
   pressed: { opacity: 0.6 },
-  pin: {
-    width: 34,
-    height: 34,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 17,
-    backgroundColor: colors.primarySoft,
-  },
   texts: { flex: 1 },
   label: { fontFamily: fonts.regular, fontSize: 11, lineHeight: 16, color: colors.textMuted },
   valueRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },

@@ -1,17 +1,18 @@
 import { create } from 'zustand';
 
 import { addressApi } from '../api/addressApi';
+import { findCoordinates } from '../api/addressCoordinates';
 import {
   readIsDownloaded,
   readLocations,
   removeAddress,
   removeAll,
   removeSelected,
-  writeAddress,
+  writeAddresses,
   writeDownloaded,
   writeSelected,
 } from '../api/locationStorage';
-import { toLocation, type Address, type SelectedLocation } from '../models/location';
+import { toLocation, withDefault, type Address, type SelectedLocation } from '../models/location';
 
 type LocationState = {
   selected: SelectedLocation | null;
@@ -22,7 +23,7 @@ type LocationState = {
   restore: () => Promise<void>;
   downloadAddresses: () => Promise<void>;
   select: (location: SelectedLocation) => Promise<void>;
-  /** Gives back the address with the latitude and longitude from the API. */
+  /** Gives back the address as the API saved it. */
   saveAddress: (address: Address) => Promise<Address>;
   deleteAddress: (id: string) => Promise<void>;
   clear: () => Promise<void>;
@@ -35,6 +36,18 @@ let visit = 0;
 
 function checkVisit(startedAt: number) {
   if (visit !== startedAt) throw new Error('The customer signed out meanwhile.');
+}
+
+const changedOnly = (next: Address[], old: Address[]) =>
+  next.filter((address) => !old.includes(address));
+
+/** The API chooses a new default when the old one is deleted: the newest address. */
+async function findNewDefault(left: Address[]) {
+  try {
+    return (await addressApi.getAll()).find(({ isDefault }) => isDefault)?.id;
+  } catch {
+    return left.at(-1)?.id; // Added last on this phone.
+  }
 }
 
 /**
@@ -71,6 +84,10 @@ export const useLocation = create<LocationState>()((set, get) => ({
       await writeDownloaded(addresses);
       checkVisit(startedAt);
       set({ addresses, download: 'idle' });
+
+      // A new phone: start with the customer's main address.
+      const main = addresses.find(({ isDefault }) => isDefault);
+      if (main && !get().selected) await get().select(toLocation(main));
     } catch (error) {
       if (visit !== startedAt) return;
       console.warn('Downloading the addresses failed', error);
@@ -86,16 +103,28 @@ export const useLocation = create<LocationState>()((set, get) => ({
   /** Adds a new address, or updates the one with the same ID. */
   saveAddress: async (changed) => {
     const startedAt = visit;
-    const address = await addressApi.save(changed);
+    const saved = get().addresses.find(({ id }) => id === changed.id);
+    // The first address of the customer is the default. Before the download the app cannot know that.
+    const isFirst = get().addresses.length === 0 && (await readIsDownloaded());
+    const coordinates = await findCoordinates(changed, saved);
+    checkVisit(startedAt);
+    const address = await addressApi.save({
+      ...changed,
+      latitude: coordinates.latitude,
+      longitude: coordinates.longitude,
+      isDefault: isFirst || changed.isDefault,
+    });
     checkVisit(startedAt);
 
     const { addresses, selected, select } = get();
     const isNew = !addresses.some(({ id }) => id === address.id);
-    const next = isNew
+    const all = isNew
       ? [...addresses, address]
       : addresses.map((saved) => (saved.id === address.id ? address : saved));
+    // Only one address can be the default.
+    const next = address.isDefault ? withDefault(all, address.id) : all;
 
-    await writeAddress(address, next.map(({ id }) => id));
+    await writeAddresses(changedOnly(next, addresses), next.map(({ id }) => id));
     set({ addresses: next });
     if (selected?.addressId === address.id) await select(toLocation(address));
     return address;
@@ -106,8 +135,15 @@ export const useLocation = create<LocationState>()((set, get) => ({
     await addressApi.remove(id);
     checkVisit(startedAt);
 
-    const next = get().addresses.filter((address) => address.id !== id);
-    await removeAddress(id, next.map((address) => address.id));
+    const { addresses } = get();
+    const wasDefault = addresses.some((address) => address.id === id && address.isDefault);
+    const left = addresses.filter((address) => address.id !== id);
+    const next = wasDefault && left.length > 0 ? withDefault(left, await findNewDefault(left)) : left;
+    checkVisit(startedAt);
+
+    const ids = next.map((address) => address.id);
+    await removeAddress(id, ids);
+    await writeAddresses(changedOnly(next, addresses), ids);
     set({ addresses: next });
     if (get().selected?.addressId === id) {
       await removeSelected();

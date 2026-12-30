@@ -3,9 +3,8 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { fonts } from '@/core/theme/brand';
 import { colors } from '@/core/theme/colors';
-import { Icon } from '@/shared/ui';
+import { Icon, InitialsLogo } from '@/shared/ui';
 
-import { initials } from '../models/restaurant';
 import type { RestaurantDetails } from '../models/restaurantDetails';
 
 type Props = { details: RestaurantDetails; children?: ReactNode };
@@ -24,11 +23,7 @@ export function RestaurantInfo({ details, children }: Props) {
     <View style={styles.card}>
       <View style={styles.top}>
         {/* The API has no logo yet, so the initials are shown. */}
-        <View style={styles.logo}>
-          <Text style={styles.initials} maxFontSizeMultiplier={1.2}>
-            {initials(details.name)}
-          </Text>
-        </View>
+        <InitialsLogo name={details.name} size={64} />
         <View style={styles.texts}>
           <Text style={styles.name} accessibilityRole="header">
             {details.name}
@@ -95,15 +90,6 @@ const styles = StyleSheet.create({
     boxShadow: '0px 4px 14px rgba(30, 36, 51, 0.08)',
   },
   top: { flexDirection: 'row', gap: 14 },
-  logo: {
-    width: 64,
-    height: 64,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 32,
-    backgroundColor: colors.brandBlue,
-  },
-  initials: { fontFamily: fonts.extraBold, fontSize: 21, lineHeight: 28, color: colors.surface },
   texts: { flex: 1, gap: 4 },
   name: { fontFamily: fonts.extraBold, fontSize: 20, lineHeight: 27, color: colors.text },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 6, rowGap: 4 },

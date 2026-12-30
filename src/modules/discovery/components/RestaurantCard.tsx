@@ -2,9 +2,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { fonts } from '@/core/theme/brand';
 import { colors } from '@/core/theme/colors';
-import { Icon } from '@/shared/ui';
+import { Icon, InitialsLogo } from '@/shared/ui';
 
-import { cityText, initials, type Restaurant } from '../models/restaurant';
+import { cityText, milesText, type Restaurant } from '../models/restaurant';
 
 type Props = { restaurant: Restaurant; onPress: () => void };
 
@@ -14,6 +14,7 @@ export function RestaurantCard({ restaurant, onPress }: Props) {
     restaurant.isDeliveryEnabled && 'Delivery',
     restaurant.isPickupEnabled && 'Pickup',
   ].filter(Boolean);
+  const place = [restaurant.city ?? cityText(restaurant), milesText(restaurant)].filter(Boolean);
 
   return (
     <Pressable
@@ -32,9 +33,7 @@ export function RestaurantCard({ restaurant, onPress }: Props) {
       </View>
       <View style={styles.body}>
         <View style={styles.logo}>
-          <Text style={styles.initials} maxFontSizeMultiplier={1.2}>
-            {initials(restaurant.displayName)}
-          </Text>
+          <InitialsLogo name={restaurant.displayName} size={54} outlined />
         </View>
         <View style={styles.texts}>
           <Text style={styles.name} numberOfLines={2}>
@@ -44,7 +43,7 @@ export function RestaurantCard({ restaurant, onPress }: Props) {
           <View style={styles.place}>
             <Icon name="pin" size={14} color={colors.primary} />
             <Text style={styles.city} numberOfLines={1}>
-              {restaurant.city ?? cityText(restaurant)}
+              {place.join(' · ')}
             </Text>
           </View>
         </View>
@@ -71,18 +70,7 @@ const styles = StyleSheet.create({
   closed: { backgroundColor: colors.textMuted },
   closedText: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 21, color: colors.surface },
   body: { flexDirection: 'row', gap: 12, paddingHorizontal: 14, paddingBottom: 14 },
-  logo: {
-    width: 54,
-    height: 54,
-    marginTop: -18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 27,
-    borderWidth: 2,
-    borderColor: colors.surface,
-    backgroundColor: colors.brandBlue,
-  },
-  initials: { fontFamily: fonts.extraBold, fontSize: 17, lineHeight: 23, color: colors.surface },
+  logo: { marginTop: -18 },
   texts: { flex: 1, paddingTop: 12, gap: 2 },
   name: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 22, color: colors.text },
   text: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, color: colors.textMuted },

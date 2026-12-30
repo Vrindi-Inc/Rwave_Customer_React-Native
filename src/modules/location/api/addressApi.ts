@@ -1,27 +1,56 @@
 import { ApiError, callApi } from '@/core/api/apiClient';
 import { endpoints } from '@/core/api/endpoints';
 
-import type { Address } from '../models/location';
-import { pretendAddressApi } from './pretendAddressApi';
+import type { Address, AddressType } from '../models/location';
 
-/** The API reads the customer from the Entra token, so the app never sends a user ID. */
-export type AddressApi = {
-  getAll: () => Promise<Address[]>;
-  /** Adds or updates. The answer also has the latitude and longitude that the API found. */
-  save: (address: Address) => Promise<Address>;
-  remove: (id: string) => Promise<void>;
+/** An address with the names that the API uses. */
+type AddressAnswer = {
+  id: string;
+  /** "Home", "Work" or "Other". */
+  type: string;
+  label: string | null;
+  addressLine1: string;
+  addressLine2: string | null;
+  city: string;
+  region: string;
+  postalCode: string;
+  latitude: number | null;
+  longitude: number | null;
+  deliveryInstructions: string | null;
+  isDefault: boolean;
 };
 
-const realAddressApi: AddressApi = {
-  getAll: async () => (await callApi<{ items: Address[] }>(endpoints.addresses)).items,
+/** The API reads the customer from the Entra token, so the app never sends a user ID. */
+export const addressApi = {
+  getAll: async (): Promise<Address[]> => {
+    const { items } = await callApi<{ items: AddressAnswer[] }>(endpoints.addresses);
+    return items.map(toAddress);
+  },
 
-  save: ({ id, type, label, street, apartment, city, state, zip }) =>
-    callApi<Address>(`${endpoints.addresses}/${id}`, {
+  /** Adds or updates. The API uses the latitude and longitude to save the miles to every restaurant. */
+  save: async (address: Address): Promise<Address> => {
+    const answer = await callApi<AddressAnswer>(`${endpoints.addresses}/${address.id}`, {
       method: 'PUT',
-      body: { type, label, street, apartment, city, state, zip },
-    }),
+      body: {
+        type: address.type[0].toUpperCase() + address.type.slice(1),
+        label: address.label,
+        addressLine1: address.street,
+        addressLine2: address.apartment,
+        city: address.city,
+        region: address.state,
+        postalCode: address.zip,
+        countryCode: 'US',
+        latitude: address.latitude ?? undefined,
+        longitude: address.longitude ?? undefined,
+        // The app has no screen for the instructions yet, so they go back as they came.
+        deliveryInstructions: address.deliveryInstructions ?? '',
+        isDefault: address.isDefault ?? false,
+      },
+    });
+    return toAddress(answer);
+  },
 
-  remove: async (id) => {
+  remove: async (id: string) => {
     try {
       await callApi<void>(`${endpoints.addresses}/${id}`, { method: 'DELETE' });
     } catch (error) {
@@ -31,7 +60,22 @@ const realAddressApi: AddressApi = {
   },
 };
 
-// TODO: set to false when the address endpoints are ready. Never publish the app with true.
-const USE_PRETEND_API = true;
+const types: AddressType[] = ['home', 'work', 'other'];
 
-export const addressApi = USE_PRETEND_API ? pretendAddressApi : realAddressApi;
+function toAddress(answer: AddressAnswer): Address {
+  const type = types.find((known) => known === answer.type.toLowerCase()) ?? 'other';
+  return {
+    id: answer.id,
+    type,
+    label: answer.label || answer.type,
+    street: answer.addressLine1,
+    apartment: answer.addressLine2 ?? '',
+    city: answer.city,
+    state: answer.region,
+    zip: answer.postalCode,
+    latitude: answer.latitude,
+    longitude: answer.longitude,
+    deliveryInstructions: answer.deliveryInstructions ?? '',
+    isDefault: answer.isDefault,
+  };
+}

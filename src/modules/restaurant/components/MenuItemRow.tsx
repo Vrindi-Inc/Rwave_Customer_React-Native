@@ -6,16 +6,22 @@ import { colors } from '@/core/theme/colors';
 
 import { itemChoices, itemPrice, tidy, type MenuItem } from '../models/menu';
 
-type Props = { item: MenuItem; currency: string; onAdd: () => void };
+type Props = { item: MenuItem; currency: string; onOpen: (item: MenuItem) => void };
 
-export const MenuItemRow = memo(function MenuItemRow({ item, currency, onAdd }: Props) {
+export const MenuItemRow = memo(function MenuItemRow({ item, currency, onOpen }: Props) {
   const price = itemPrice(item, currency);
   const choices = itemChoices(item);
   const name = tidy(item.name);
+  const open = () => onOpen(item);
 
   return (
     <View style={styles.row}>
-      <View style={styles.texts}>
+      <Pressable
+        accessibilityHint="Shows the item"
+        disabled={!item.isAvailable}
+        onPress={open}
+        style={styles.texts}
+      >
         <Text style={styles.name}>{name}</Text>
         {price && (
           <Text style={styles.price}>
@@ -29,13 +35,13 @@ export const MenuItemRow = memo(function MenuItemRow({ item, currency, onAdd }: 
           </Text>
         )}
         {choices !== '' && <Text style={styles.choices}>{choices}</Text>}
-      </View>
+      </Pressable>
       {item.isAvailable ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Add ${name}`}
           hitSlop={4}
-          onPress={onAdd}
+          onPress={open}
           style={({ pressed }) => [styles.add, pressed && styles.pressed]}
         >
           <Text style={styles.addText}>ADD</Text>

@@ -42,3 +42,6 @@ example
 /ios
 /android
 .claude/
+
+# build files of our own native code
+/modules/*/android/build

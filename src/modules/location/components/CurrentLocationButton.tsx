@@ -2,7 +2,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 
 import { fonts } from '@/core/theme/brand';
 import { colors } from '@/core/theme/colors';
-import { Icon } from '@/shared/ui';
+import { Icon, IconTile } from '@/shared/ui';
 
 import { useCurrentLocation } from '../hooks/useCurrentLocation';
 import { useLocation } from '../hooks/useLocation';
@@ -30,9 +30,9 @@ export function CurrentLocationButton({ onChosen }: { onChosen?: () => void }) {
           pressed && styles.pressed,
         ]}
       >
-        <View style={styles.currentIcon}>
+        <IconTile color={colors.brandBlue}>
           <Icon name="pin" size={18} color={colors.surface} />
-        </View>
+        </IconTile>
         <View style={styles.texts}>
           <Text style={styles.currentTitle}>Use my current location</Text>
           <Text style={styles.currentText}>
@@ -64,14 +64,6 @@ const styles = StyleSheet.create({
   },
   notChosen: { borderColor: colors.divider },
   pressed: { backgroundColor: colors.pressed },
-  currentIcon: {
-    width: 36,
-    height: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 10,
-    backgroundColor: colors.brandBlue,
-  },
   texts: { flex: 1 },
   currentTitle: { fontFamily: fonts.bold, fontSize: 14, lineHeight: 20, color: colors.text },
   currentText: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted },

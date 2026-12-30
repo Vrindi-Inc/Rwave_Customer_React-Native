@@ -31,8 +31,9 @@ export async function readLocations() {
 export const writeSelected = (location: SelectedLocation) => write(SELECTED_KEY, location);
 export const removeSelected = () => SecureStore.deleteItemAsync(SELECTED_KEY);
 
-export async function writeAddress(address: Address, ids: string[]) {
-  await write(addressKey(address.id), address);
+/** Writes only the changed addresses, and the IDs of all of them. */
+export async function writeAddresses(changed: Address[], ids: string[]) {
+  await Promise.all(changed.map((address) => write(addressKey(address.id), address)));
   await write(IDS_KEY, ids);
 }
 

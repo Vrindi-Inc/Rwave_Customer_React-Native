@@ -2,7 +2,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { fonts } from '@/core/theme/brand';
 import { colors } from '@/core/theme/colors';
-import { BottomSheet } from '@/shared/ui';
+import { BottomSheet, IconTile } from '@/shared/ui';
+import { countText } from '@/shared/utils/countText';
 
 import { categoryIcon } from '../models/categoryIcon';
 import type { MenuSection } from '../models/menu';
@@ -28,7 +29,7 @@ export function MenuSheet({ visible, restaurantName, sections, activeKey, onSele
     >
       <View>
         {sections.map(({ key, title, items }) => {
-          const count = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
+          const count = countText(items.length, 'item');
           const isActive = key === activeKey;
           return (
             <Pressable
@@ -39,9 +40,9 @@ export function MenuSheet({ visible, restaurantName, sections, activeKey, onSele
               onPress={() => onSelect(key)}
               style={({ pressed }) => [styles.row, pressed && styles.pressed]}
             >
-              <View style={styles.icon}>
+              <IconTile color={colors.pressed}>
                 <Text style={styles.emoji}>{categoryIcon(title)}</Text>
-              </View>
+              </IconTile>
               <Text style={[styles.title, isActive && styles.active]}>{title}</Text>
               <Text style={styles.count}>{count}</Text>
             </Pressable>
@@ -64,14 +65,6 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   pressed: { opacity: 0.6 },
-  icon: {
-    width: 36,
-    height: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 10,
-    backgroundColor: colors.pressed,
-  },
   emoji: { fontSize: 16, lineHeight: 22 },
   title: { flex: 1, fontFamily: fonts.bold, fontSize: 15, lineHeight: 21, color: colors.text },
   active: { color: colors.primary },

@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fonts } from '@/core/theme/brand';
 import { colors } from '@/core/theme/colors';
 
-import { Icon } from './Icon';
+import { RoundButton } from './RoundButton';
 
 type Props = {
   visible: boolean;
@@ -14,6 +14,10 @@ type Props = {
   onClose: () => void;
   /** Shows a back button. The phone's back button does the same. */
   onBack?: () => void;
+  /** A picture at the top, in place of the title. The title is then part of the children. */
+  cover?: ReactNode;
+  /** Stays at the bottom while the content scrolls. */
+  footer?: ReactNode;
   children: ReactNode;
 };
 
@@ -23,7 +27,16 @@ const SheetScrollContext = createContext(() => {});
 export const useSheetScroll = () => useContext(SheetScrollContext);
 
 /** A panel that opens over the page, from the bottom. */
-export function BottomSheet({ visible, title, subtitle, onClose, onBack, children }: Props) {
+export function BottomSheet({
+  visible,
+  title,
+  subtitle,
+  onClose,
+  onBack,
+  cover,
+  footer,
+  children,
+}: Props) {
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const scrollToEnd = () => scrollRef.current?.scrollToEnd({ animated: true });
@@ -46,47 +59,44 @@ export function BottomSheet({ visible, title, subtitle, onClose, onBack, childre
         />
         <View style={styles.sheet} accessibilityViewIsModal>
           <View style={styles.handle} />
-          <View style={styles.header}>
-            {onBack && <RoundButton icon="back" label="Back" onPress={onBack} />}
-            <View style={styles.titles}>
-              <Text style={styles.title} accessibilityRole="header">
-                {title}
-              </Text>
-              {subtitle && (
-                <Text style={styles.subtitle} numberOfLines={1}>
-                  {subtitle}
+          {!cover && (
+            <View style={styles.header}>
+              {onBack && <RoundButton icon="back" label="Back" onPress={onBack} color={colors.pressed} />}
+              <View style={styles.titles}>
+                <Text style={styles.title} accessibilityRole="header">
+                  {title}
                 </Text>
-              )}
+                {subtitle && (
+                  <Text style={styles.subtitle} numberOfLines={1}>
+                    {subtitle}
+                  </Text>
+                )}
+              </View>
+              <RoundButton icon="close" label="Close" onPress={onClose} color={colors.pressed} />
             </View>
-            <RoundButton icon="close" label="Close" onPress={onClose} />
-          </View>
+          )}
           <ScrollView
             ref={scrollRef}
             style={styles.scroll}
-            contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
+            contentContainerStyle={[styles.content, { paddingBottom: (footer ? 0 : insets.bottom) + 24 }]}
             keyboardShouldPersistTaps="handled"
           >
+            {cover && (
+              <View style={styles.cover}>
+                {cover}
+                <View style={styles.coverClose}>
+                  <RoundButton icon="close" label="Close" onPress={onClose} color={colors.surface} />
+                </View>
+              </View>
+            )}
             <SheetScrollContext.Provider value={scrollToEnd}>{children}</SheetScrollContext.Provider>
           </ScrollView>
+          {footer && (
+            <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>{footer}</View>
+          )}
         </View>
       </KeyboardAvoidingView>
     </Modal>
-  );
-}
-
-type RoundButtonProps = { icon: 'back' | 'close'; label: string; onPress: () => void };
-
-function RoundButton({ icon, label, onPress }: RoundButtonProps) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      hitSlop={4}
-      onPress={onPress}
-      style={styles.round}
-    >
-      <Icon name={icon} size={20} color={colors.text} />
-    </Pressable>
   );
 }
 
@@ -120,14 +130,18 @@ const styles = StyleSheet.create({
   titles: { flex: 1 },
   title: { fontFamily: fonts.extraBold, fontSize: 19, lineHeight: 27, color: colors.text },
   subtitle: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, color: colors.textMuted },
-  round: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 20,
-    backgroundColor: colors.pressed,
+  cover: { marginTop: 10, marginHorizontal: -20 },
+  coverClose: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
   },
-  scroll: { flexGrow: 0 },
+  footer: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderColor: colors.divider,
+  },
+  scroll: { flexGrow: 0, flexShrink: 1 },
   content: { paddingHorizontal: 20, gap: 12 },
 });

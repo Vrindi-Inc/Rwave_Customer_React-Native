@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { fonts } from '@/core/theme/brand';
 import { colors } from '@/core/theme/colors';
-import { Icon } from '@/shared/ui';
+import { Icon, IconTile } from '@/shared/ui';
 
 import { addressText, type Address, type AddressType } from '../models/location';
 
@@ -19,17 +19,20 @@ export function AddressRow({ address, selected, onPress, onEdit }: Props) {
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ selected }}
-        accessibilityLabel={`${address.label}, ${text}`}
+        accessibilityLabel={`${address.label}${address.isDefault ? ', default' : ''}, ${text}`}
         onPress={onPress}
         style={({ pressed }) => [styles.main, pressed && styles.pressed]}
       >
-        <View style={styles.picture}>
+        <IconTile color={colors.pressed}>
           <Text style={styles.emoji}>{pictures[address.type]}</Text>
-        </View>
+        </IconTile>
         <View style={styles.texts}>
-          <Text style={styles.label} numberOfLines={1}>
-            {address.label}
-          </Text>
+          <View style={styles.title}>
+            <Text style={styles.label} numberOfLines={1}>
+              {address.label}
+            </Text>
+            {address.isDefault && <Text style={styles.default}>Default</Text>}
+          </View>
           <Text style={styles.text} numberOfLines={2}>
             {text}
           </Text>
@@ -60,17 +63,20 @@ const styles = StyleSheet.create({
   selected: { borderColor: colors.brandBlue },
   pressed: { opacity: 0.6 },
   main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingLeft: 12 },
-  picture: {
-    width: 36,
-    height: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 10,
-    backgroundColor: colors.pressed,
-  },
   emoji: { fontSize: 15 },
   texts: { flex: 1 },
-  label: { fontFamily: fonts.bold, fontSize: 14, lineHeight: 20, color: colors.text },
+  title: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  default: {
+    paddingHorizontal: 8,
+    borderRadius: 9,
+    overflow: 'hidden',
+    backgroundColor: colors.brandBlueSoft,
+    fontFamily: fonts.bold,
+    fontSize: 11,
+    lineHeight: 18,
+    color: colors.brandBlue,
+  },
+  label: { flexShrink: 1, fontFamily: fonts.bold, fontSize: 14, lineHeight: 20, color: colors.text },
   text: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted },
   edit: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
 });

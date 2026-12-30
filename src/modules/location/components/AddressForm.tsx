@@ -4,7 +4,7 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { fonts } from '@/core/theme/brand';
 import { colors } from '@/core/theme/colors';
-import { Button, Chip, TextField } from '@/shared/ui';
+import { Button, Chip, SwitchField, TextField } from '@/shared/ui';
 
 import { useLocation } from '../hooks/useLocation';
 import {
@@ -58,7 +58,7 @@ type Props = {
 };
 
 export function AddressForm({ address, onAdded, onChanged }: Props) {
-  const { saveAddress, deleteAddress, select } = useLocation();
+  const { addresses, saveAddress, deleteAddress, select } = useLocation();
   const [values, setValues] = useState(address ?? emptyAddress);
   // The same ID when the customer tries again, so the database never gets the address twice.
   const [newId] = useState(() => Crypto.randomUUID());
@@ -182,6 +182,21 @@ export function AddressForm({ address, onAdded, onChanged }: Props) {
           />
         </View>
       </View>
+      {address?.isDefault ? (
+        <Text style={styles.note}>
+          This is your default address. To change that, make another address the default.
+        </Text>
+      ) : (
+        // The first address becomes the default by itself.
+        addresses.length > 0 && (
+          <SwitchField
+            label="Make this my default address"
+            value={values.isDefault ?? false}
+            onChange={(isDefault) => setValues((old) => ({ ...old, isDefault }))}
+            disabled={isSaving}
+          />
+        )
+      )}
       {hasFailed && (
         <Text style={styles.error} accessibilityRole="alert">
           We could not save this change. Please try again.
@@ -203,5 +218,6 @@ export function AddressForm({ address, onAdded, onChanged }: Props) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 10 },
   half: { flex: 1 },
+  note: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, color: colors.textMuted },
   error: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, color: colors.error },
 });

@@ -1,19 +1,26 @@
 import type { ReactElement } from 'react';
-import { ActivityIndicator, RefreshControl, SectionList, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, SectionList, StyleSheet, Text, View } from 'react-native';
 
 import { fonts } from '@/core/theme/brand';
 import { colors } from '@/core/theme/colors';
-import { Button, Icon } from '@/shared/ui';
+import { Icon, LoadFailed } from '@/shared/ui';
+import { countText } from '@/shared/utils/countText';
 
 import { useRestaurants } from '../hooks/useRestaurants';
-import { groupByCity } from '../models/restaurant';
+import { groupByCity, type NearPlace } from '../models/restaurant';
 import { RestaurantCard } from './RestaurantCard';
+import { RestaurantListSkeleton } from './RestaurantListSkeleton';
 
-type Props = { header: ReactElement; onOpen: (storeId: string) => void };
+type Props = {
+  header: ReactElement;
+  /** The customer's place. With it the list has miles, nearest first. */
+  near: NearPlace | null;
+  onOpen: (storeId: string) => void;
+};
 
 /** All restaurants from the API, by city. The header is shown above them. */
-export function RestaurantList({ header, onOpen }: Props) {
-  const { restaurants, isLoading, hasFailed, reload } = useRestaurants();
+export function RestaurantList({ header, near, onOpen }: Props) {
+  const { restaurants, isLoading, hasFailed, reload } = useRestaurants(near);
   const isFirstLoad = isLoading && restaurants === null;
 
   return (
@@ -35,12 +42,7 @@ export function RestaurantList({ header, onOpen }: Props) {
         <>
           {header}
           {hasFailed && !isLoading && (
-            <View style={styles.message}>
-              <Text style={styles.text} accessibilityRole="alert">
-                We could not load the restaurants.
-              </Text>
-              <Button size="small" variant="outline" title="Try again" onPress={reload} />
-            </View>
+            <LoadFailed text="We could not load the restaurants." onRetry={reload} />
           )}
         </>
       }
@@ -48,9 +50,7 @@ export function RestaurantList({ header, onOpen }: Props) {
         <View style={styles.city} accessible accessibilityRole="header">
           <Icon name="pin" size={16} color={colors.text} />
           <Text style={styles.title}>{section.title}</Text>
-          <Text style={styles.count}>
-            {section.data.length === 1 ? '1 store' : `${section.data.length} stores`}
-          </Text>
+          <Text style={styles.count}>{countText(section.data.length, 'store')}</Text>
         </View>
       )}
       renderItem={({ item }) => (
@@ -60,7 +60,7 @@ export function RestaurantList({ header, onOpen }: Props) {
       )}
       ListEmptyComponent={
         isFirstLoad || (isLoading && hasFailed) ? (
-          <ActivityIndicator style={styles.message} color={colors.primary} />
+          <RestaurantListSkeleton />
         ) : hasFailed ? undefined : (
           <Text style={[styles.message, styles.text]}>No restaurants yet.</Text>
         )
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   },
   count: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, color: colors.textMuted },
   item: { marginBottom: 10 },
-  message: { marginVertical: 32, alignItems: 'center', gap: 12 },
+  message: { marginVertical: 32 },
   text: {
     textAlign: 'center',
     fontFamily: fonts.regular,

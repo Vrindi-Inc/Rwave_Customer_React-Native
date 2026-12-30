@@ -1,8 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { fonts } from '@/core/theme/brand';
 import { colors } from '@/core/theme/colors';
-import { Icon } from '@/shared/ui';
+import { Icon, IconTile } from '@/shared/ui';
 
 import { useOrderChoice } from '../hooks/useOrderChoice';
 import { choiceText, upToDate } from '../models/orderChoice';
@@ -21,9 +21,9 @@ export function OrderSelector() {
       onPress={openSheet}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <View style={styles.clock}>
+      <IconTile color={colors.brandBlueSoft} size={34} round>
         <Icon name="clock" size={16} color={colors.brandBlue} />
-      </View>
+      </IconTile>
       <Text style={styles.text} numberOfLines={1}>
         {text}
       </Text>
@@ -35,14 +35,12 @@ export function OrderSelector() {
 const styles = StyleSheet.create({
   row: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4 },
   pressed: { opacity: 0.6 },
-  clock: {
-    width: 34,
-    height: 34,
-    marginRight: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 17,
-    backgroundColor: colors.brandBlueSoft,
+  text: {
+    flexShrink: 1,
+    marginLeft: 6,
+    fontFamily: fonts.bold,
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.text,
   },
-  text: { flexShrink: 1, fontFamily: fonts.bold, fontSize: 14, lineHeight: 20, color: colors.text },
 });
