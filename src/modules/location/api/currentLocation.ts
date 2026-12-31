@@ -28,7 +28,7 @@ export async function findCurrentLocation(): Promise<SelectedLocation> {
   const { latitude, longitude } = (await readPosition()).coords;
   return {
     label: 'Current location',
-    name: await placeName(latitude, longitude),
+    ...(await findPlace(latitude, longitude)),
     latitude,
     longitude,
   };
@@ -56,13 +56,16 @@ async function readPosition() {
   }
 }
 
-/** "Edison, NJ", from the phone's own address lookup. */
-async function placeName(latitude: number, longitude: number) {
+/** "Edison, NJ" and the zip code, from the phone's own address lookup. */
+async function findPlace(latitude: number, longitude: number) {
   try {
     const [place] = await Location.reverseGeocodeAsync({ latitude, longitude });
     const name = [place?.city ?? place?.district ?? place?.subregion, place?.region];
-    return name.filter(Boolean).join(', ') || 'Near you';
+    return {
+      name: name.filter(Boolean).join(', ') || 'Near you',
+      ...(place?.postalCode && { zip: place.postalCode }),
+    };
   } catch {
-    return 'Near you'; // The position still works without a name.
+    return { name: 'Near you' }; // The position still works without a name.
   }
 }

@@ -12,7 +12,7 @@ import { OrderTypeForm, useOrderChoice } from '@/modules/ordering';
 import { BottomSheet } from '@/shared/ui';
 
 /**
- * "How do you want your order?" Opens once each time the app is opened, and from the header.
+ * "How do you want your order?" Opens once each time the app is opened, and from Home.
  * Joins two modules: ordering has the type and the time, location has the addresses.
  */
 export function OrderSheet() {

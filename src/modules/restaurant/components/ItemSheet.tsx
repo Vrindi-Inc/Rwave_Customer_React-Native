@@ -1,19 +1,23 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { fonts } from '@/core/theme/brand';
 import { colors } from '@/core/theme/colors';
-import { BottomSheet, Button, Icon, useSheetScroll } from '@/shared/ui';
+import { BottomSheet, Button, Icon, QuantityStepper, useSheetScroll } from '@/shared/ui';
+import type { CartItem } from '@/shared/contracts/cart';
+import { money } from '@/shared/utils/money';
 
 import {
   defaultSelection,
   isComplete,
+  toCartItem,
   toggleOption,
+  toSelection,
   unitPrice,
   visibleGroups,
 } from '../models/itemOptions';
 import { itemPrice, tidy, type MenuItem } from '../models/menu';
-import { money, type RestaurantDetails } from '../models/restaurantDetails';
+import type { RestaurantDetails } from '../models/restaurantDetails';
 import { waitTime, type ChosenOrder } from '../models/waitTime';
 import { OptionGroupCard } from './OptionGroupCard';
 
@@ -23,23 +27,44 @@ type Props = {
   item: MenuItem;
   restaurant: RestaurantDetails;
   order: ChosenOrder | null;
-  onAddToCart: () => void;
+  /** Set to change an item that is already in the cart. */
+  cartItem?: CartItem;
+  /** Then the item can be read, but not added. */
+  isOutsideArea?: boolean;
+  onDone: (item: CartItem) => void;
+  /** Shown over the item, before it is added. */
+  question?: ReactNode;
   onClose: () => void;
 };
 
 /** One menu item with its choices, over the restaurant page. */
-export function ItemSheet({ item, restaurant, order, onAddToCart, onClose }: Props) {
-  const [selection, setSelection] = useState(() => defaultSelection(item));
-  const [quantity, setQuantity] = useState(1);
-  const [instructions, setInstructions] = useState('');
+export function ItemSheet({
+  item,
+  restaurant,
+  order,
+  cartItem,
+  isOutsideArea = false,
+  onDone,
+  question,
+  onClose,
+}: Props) {
+  const [selection, setSelection] = useState(() =>
+    cartItem ? toSelection(item, cartItem) : defaultSelection(item),
+  );
+  const [quantity, setQuantity] = useState(cartItem?.quantity ?? 1);
+  const [instructions, setInstructions] = useState(cartItem?.instructions ?? '');
 
   const { currency } = restaurant;
   const name = tidy(item.name);
   const price = itemPrice(item, currency);
   const groups = visibleGroups(item, selection);
   const wait = waitTime(restaurant, order);
-  const canAdd = isComplete(groups, selection);
+  const isChosen = isComplete(groups, selection);
   const total = money(currency, unitPrice(item, groups, selection) * quantity);
+
+  let action = `${cartItem ? 'Update cart' : 'Add to cart'} · ${total}`;
+  if (!isChosen) action = 'Choose the required options';
+  if (isOutsideArea) action = 'No delivery to your address';
 
   return (
     <BottomSheet
@@ -54,28 +79,18 @@ export function ItemSheet({ item, restaurant, order, onAddToCart, onClose }: Pro
       }
       footer={
         <View style={styles.footer}>
-          <View style={styles.stepper}>
-            <StepButton
-              icon="minus"
-              label="One less"
-              disabled={quantity === 1}
-              onPress={() => setQuantity(quantity - 1)}
-            />
-            <Text style={styles.quantity} accessibilityLabel={`Quantity ${quantity}`}>
-              {quantity}
-            </Text>
-            <StepButton
-              icon="plus"
-              label="One more"
-              disabled={quantity === MAX_QUANTITY}
-              onPress={() => setQuantity(quantity + 1)}
-            />
-          </View>
+          <QuantityStepper
+            value={quantity}
+            min={1}
+            max={MAX_QUANTITY}
+            itemName={name}
+            onChange={setQuantity}
+          />
           <View style={styles.add}>
             <Button
-              title={canAdd ? `Add to cart · ${total}` : 'Choose the required options'}
-              disabled={!canAdd}
-              onPress={onAddToCart}
+              title={action}
+              disabled={!isChosen || isOutsideArea}
+              onPress={() => onDone(toCartItem(item, selection, quantity, instructions))}
             />
           </View>
         </View>
@@ -120,6 +135,7 @@ export function ItemSheet({ item, restaurant, order, onAddToCart, onClose }: Pro
       })}
 
       <Instructions value={instructions} onChange={setInstructions} />
+      {question}
     </BottomSheet>
   );
 }
@@ -148,28 +164,6 @@ function Instructions({ value, onChange }: { value: string; onChange: (text: str
         style={styles.input}
       />
     </View>
-  );
-}
-
-type StepButtonProps = {
-  icon: 'minus' | 'plus';
-  label: string;
-  disabled: boolean;
-  onPress: () => void;
-};
-
-function StepButton({ icon, label, disabled, onPress }: StepButtonProps) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={[styles.step, disabled && styles.stepDisabled]}
-    >
-      <Icon name={icon} size={16} color={colors.primary} />
-    </Pressable>
   );
 }
 
@@ -213,23 +207,5 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   footer: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  stepper: {
-    height: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  step: { width: 38, height: 46, alignItems: 'center', justifyContent: 'center' },
-  stepDisabled: { opacity: 0.35 },
-  quantity: {
-    minWidth: 22,
-    textAlign: 'center',
-    fontFamily: fonts.bold,
-    fontSize: 15,
-    lineHeight: 22,
-    color: colors.primary,
-  },
   add: { flex: 1 },
 });

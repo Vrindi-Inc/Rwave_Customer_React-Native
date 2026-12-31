@@ -1,3 +1,5 @@
+import type { CartItem } from '@/shared/contracts/cart';
+
 import { tidy, type MenuItem } from './menu';
 
 export type Option = { key: string; name: string; price: number; isAvailable: boolean };
@@ -30,6 +32,21 @@ export function defaultSelection({ optionGroups }: MenuItem): Selection {
         .map((option) => option.key),
     ]),
   );
+}
+
+/** The choices of an item in the cart, to change them. Options that are gone are left out. */
+export function toSelection(item: MenuItem, { variantKey, options }: CartItem): Selection {
+  const chosen = Object.fromEntries(
+    item.optionGroups.map((group) => [
+      group.key,
+      group.options
+        .filter((option) => option.isAvailable)
+        .filter(({ key }) => options.some((old) => old.groupKey === group.key && old.key === key))
+        .map(({ key }) => key),
+    ]),
+  );
+  const variant = item.variants.find(({ key, isAvailable }) => key === variantKey && isAvailable);
+  return { ...chosen, [VARIANTS]: variant ? [variant.key] : [] };
 }
 
 /** The variants first, then the groups of the chosen variant. */
@@ -65,6 +82,39 @@ export function toggleOption(group: OptionGroup, chosen: string[], key: string) 
 
 export function isComplete(groups: OptionGroup[], selection: Selection) {
   return groups.every(({ key, minSelect }) => (selection[key]?.length ?? 0) >= minSelect);
+}
+
+/** The item with the customer's choices, ready for the cart. */
+export function toCartItem(
+  item: MenuItem,
+  selection: Selection,
+  quantity: number,
+  instructions: string,
+): CartItem {
+  const groups = visibleGroups(item, selection);
+  const chosen = groups.flatMap((group) =>
+    group.options
+      .filter((option) => selection[group.key]?.includes(option.key))
+      .map((option) => ({ ...option, groupKey: group.key, isVariant: group.isVariant })),
+  );
+  const onlyVariant = item.variants.length === 1 ? item.variants[0].key : null;
+
+  return {
+    itemKey: item.key,
+    name: tidy(item.name),
+    variantKey: chosen.find((option) => option.isVariant)?.key ?? onlyVariant,
+    options: chosen
+      .filter((option) => !option.isVariant)
+      .map(({ groupKey, key }) => ({ groupKey, key })),
+    variantName: chosen.find((option) => option.isVariant)?.name ?? '',
+    optionsText: chosen
+      .filter((option) => !option.isVariant)
+      .map(({ name }) => name)
+      .join(', '),
+    instructions: tidy(instructions),
+    unitPrice: unitPrice(item, groups, selection),
+    quantity,
+  };
 }
 
 /** The price of one item with its chosen options. */

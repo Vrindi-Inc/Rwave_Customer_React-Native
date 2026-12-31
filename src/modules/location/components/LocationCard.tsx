@@ -8,7 +8,7 @@ import { useCurrentLocation } from "../hooks/useCurrentLocation";
 import { useLocation } from "../hooks/useLocation";
 import { LocationProblemText } from "./LocationProblemText";
 
-/** Shown on Home until the customer sets a location. */
+/** Shown on Profile until the customer sets a location. */
 export function LocationCard() {
   const isSet = useLocation((state) => state.selected !== null);
   const openSheet = useLocation((state) => state.openSheet);

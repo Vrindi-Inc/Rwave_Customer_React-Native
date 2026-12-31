@@ -28,14 +28,10 @@ export function AddressRow({ address, selected, onPress, onEdit }: Props) {
         </IconTile>
         <View style={styles.texts}>
           <View style={styles.title}>
-            <Text style={styles.label} numberOfLines={1}>
-              {address.label}
-            </Text>
+            <Text style={styles.label}>{address.label}</Text>
             {address.isDefault && <Text style={styles.default}>Default</Text>}
           </View>
-          <Text style={styles.text} numberOfLines={2}>
-            {text}
-          </Text>
+          <Text style={styles.text}>{text}</Text>
         </View>
       </Pressable>
       <Pressable

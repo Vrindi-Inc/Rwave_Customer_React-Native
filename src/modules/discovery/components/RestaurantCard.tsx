@@ -42,7 +42,7 @@ export function RestaurantCard({ restaurant, onPress }: Props) {
           {services.length > 0 && <Text style={styles.text}>{services.join(' · ')}</Text>}
           <View style={styles.place}>
             <Icon name="pin" size={14} color={colors.primary} />
-            <Text style={styles.city} numberOfLines={1}>
+            <Text style={styles.city} numberOfLines={2}>
               {place.join(' · ')}
             </Text>
           </View>

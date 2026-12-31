@@ -73,10 +73,9 @@ export function toDraft(choice: OrderChoice, now: Date): OrderChoice {
   return isOffered ? choice : { ...choice, time: null };
 }
 
-/** "Delivery · Today, 6:30 PM" */
-export function choiceText({ type, time }: OrderChoice, now: Date) {
-  const typeText = type === 'delivery' ? 'Delivery' : 'Pickup';
-  if (!time) return `${typeText} · As soon as possible`;
+/** "As soon as possible" or "Today, 6:30 PM" */
+export function whenText({ time }: OrderChoice, now: Date) {
+  if (!time) return 'As soon as possible';
   const date = new Date(time);
-  return `${typeText} · ${dayText(date, now)}, ${timeText(date)}`;
+  return `${dayText(date, now)}, ${timeText(date)}`;
 }

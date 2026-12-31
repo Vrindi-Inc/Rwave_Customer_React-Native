@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { fonts } from '@/core/theme/brand';
 import { colors } from '@/core/theme/colors';
+import { useIsNarrow } from '@/shared/hooks/useIsNarrow';
 import { Icon, InitialsLogo } from '@/shared/ui';
 
 import type { RestaurantDetails } from '../models/restaurantDetails';
@@ -12,6 +13,7 @@ type Props = { details: RestaurantDetails; order: ChosenOrder | null; children?:
 
 /** The white card on top of the restaurant page. */
 export function RestaurantInfo({ details, order, children }: Props) {
+  const isNarrow = useIsNarrow();
   const wait = waitTime(details, order);
   const facts = [
     { value: wait?.minutes, label: wait?.label },
@@ -47,7 +49,7 @@ export function RestaurantInfo({ details, order, children }: Props) {
 
       <View style={styles.facts}>
         {facts.map(({ value, label }) => (
-          <View key={label} style={styles.fact} accessible>
+          <View key={label} style={[styles.fact, isNarrow && styles.halfRow]} accessible>
             <Text style={styles.value}>{value}</Text>
             <Text style={styles.label}>{label}</Text>
           </View>
@@ -110,8 +112,9 @@ const styles = StyleSheet.create({
   closedBadge: { color: colors.textMuted, backgroundColor: colors.pressed },
   text: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 18, color: colors.textMuted },
   line: { borderTopWidth: 1, borderStyle: 'dashed', borderColor: colors.border },
-  facts: { flexDirection: 'row', justifyContent: 'space-around', gap: 6 },
+  facts: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-around', gap: 6 },
   fact: { flexShrink: 1, alignItems: 'center' },
+  halfRow: { width: '46%', marginVertical: 2 },
   value: {
     textAlign: 'center',
     fontFamily: fonts.bold,

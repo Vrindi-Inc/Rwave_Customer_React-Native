@@ -2,10 +2,10 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { RestaurantList } from '@/modules/discovery';
-import { LocationCard, LocationSelector, useLocation } from '@/modules/location';
-import { OrderSelector } from '@/modules/ordering';
+import { useLocation } from '@/modules/location';
+import { OrderCard } from '@/modules/ordering';
 
-/** Everything on Home scrolls together: the order choice, the location, then the restaurants. */
+/** Everything on Home scrolls together: delivery or pickup, then the restaurants. */
 export function HomeScreen() {
   const router = useRouter();
   const selected = useLocation((state) => state.selected);
@@ -17,19 +17,14 @@ export function HomeScreen() {
         router.navigate({ pathname: '/restaurant/[storeId]', params: { storeId } })
       }
       header={
-        <>
-          <View style={styles.selectors}>
-            <OrderSelector />
-            <LocationSelector />
-          </View>
-          <LocationCard />
-        </>
+        <View style={styles.order}>
+          <OrderCard hasLocation={selected !== null} />
+        </View>
       }
     />
   );
 }
 
 const styles = StyleSheet.create({
-  // The list starts lower than the logo bar needs, so the rows move up a little.
-  selectors: { gap: 4, marginTop: -12, marginBottom: 16 },
+  order: { marginTop: -4, marginBottom: 8 },
 });

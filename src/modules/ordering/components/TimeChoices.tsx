@@ -1,9 +1,20 @@
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
 
-import { Calendar, Chip, DropdownField, DropdownList, useSheetScroll } from '@/shared/ui';
+import {
+  Calendar,
+  Chip,
+  DropdownField,
+  DropdownList,
+  useSheetScroll,
+} from "@/shared/ui";
 
-import { dayText, orderDays, sameTimeOn, timeText } from '../models/orderChoice';
+import {
+  dayText,
+  orderDays,
+  sameTimeOn,
+  timeText,
+} from "../models/orderChoice";
 
 type Props = { time: string | null; onChange: (time: string | null) => void };
 
@@ -12,12 +23,13 @@ export function TimeChoices({ time, onChange }: Props) {
   // Made once, so the times don't move while the customer is choosing.
   const [now] = useState(() => new Date());
   const [days] = useState(() => orderDays(now));
-  const [open, setOpen] = useState<'date' | 'time' | null>(null);
+  const [open, setOpen] = useState<"date" | "time" | null>(null);
   const scrollToEnd = useSheetScroll();
 
   const chosen = time ? new Date(time) : null;
   const findDay = (date: Date) =>
-    days.find((day) => day.date.toDateString() === date.toDateString()) ?? days[0];
+    days.find((day) => day.date.toDateString() === date.toDateString()) ??
+    days[0];
 
   const change = (next: string | null) => {
     setOpen(null);
@@ -27,7 +39,11 @@ export function TimeChoices({ time, onChange }: Props) {
   return (
     <>
       <View style={styles.row}>
-        <Chip title="As soon as possible" selected={!chosen} onPress={() => change(null)} />
+        <Chip
+          title="As soon as possible"
+          selected={!chosen}
+          onPress={() => change(null)}
+        />
         <Chip
           title="Later"
           selected={chosen !== null}
@@ -42,22 +58,22 @@ export function TimeChoices({ time, onChange }: Props) {
               icon="calendar"
               minWidth={155}
               value={dayText(chosen, now)}
-              isOpen={open === 'date'}
-              onPress={() => setOpen(open === 'date' ? null : 'date')}
+              isOpen={open === "date"}
+              onPress={() => setOpen(open === "date" ? null : "date")}
             />
             <DropdownField
               label="Time"
               icon="clock"
               minWidth={130}
               value={timeText(chosen)}
-              isOpen={open === 'time'}
-              onPress={() => setOpen(open === 'time' ? null : 'time')}
+              isOpen={open === "time"}
+              onPress={() => setOpen(open === "time" ? null : "time")}
             />
           </View>
           {open && (
             // The choices open at the bottom of the pop-up, so it scrolls down to show them.
             <View onLayout={scrollToEnd}>
-              {open === 'date' ? (
+              {open === "date" ? (
                 <Calendar
                   value={chosen}
                   days={days.map(({ date }) => date)}
@@ -82,6 +98,6 @@ export function TimeChoices({ time, onChange }: Props) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 10 },
-  wrap: { flexWrap: 'wrap' },
+  row: { flexDirection: "row", gap: 10 },
+  wrap: { flexWrap: "wrap" },
 });

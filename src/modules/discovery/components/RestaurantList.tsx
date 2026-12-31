@@ -44,11 +44,16 @@ export function RestaurantList({ header, near, onOpen }: Props) {
           {hasFailed && !isLoading && (
             <LoadFailed text="We could not load the restaurants." onRetry={reload} />
           )}
+          {restaurants !== null && restaurants.length > 0 && (
+            <Text style={styles.heading} accessibilityRole="header">
+              Restaurants
+            </Text>
+          )}
         </>
       }
       renderSectionHeader={({ section }) => (
         <View style={styles.city} accessible accessibilityRole="header">
-          <Icon name="pin" size={16} color={colors.text} />
+          <Icon name="pin" size={15} color={colors.primary} />
           <Text style={styles.title}>{section.title}</Text>
           <Text style={styles.count}>{countText(section.data.length, 'store')}</Text>
         </View>
@@ -72,12 +77,19 @@ export function RestaurantList({ header, near, onOpen }: Props) {
 const styles = StyleSheet.create({
   list: { flex: 1, backgroundColor: colors.background },
   content: { padding: 16, paddingBottom: 6 },
-  city: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 14, marginBottom: 10 },
+  city: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10, marginBottom: 10 },
+  heading: {
+    marginTop: 14,
+    fontFamily: fonts.extraBold,
+    fontSize: 19,
+    lineHeight: 26,
+    color: colors.text,
+  },
   title: {
     flexShrink: 1,
     fontFamily: fonts.bold,
-    fontSize: 15,
-    lineHeight: 21,
+    fontSize: 14,
+    lineHeight: 20,
     color: colors.text,
   },
   count: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, color: colors.textMuted },

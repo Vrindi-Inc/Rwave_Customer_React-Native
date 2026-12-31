@@ -3,9 +3,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { fonts } from '@/core/theme/brand';
 import { colors } from '@/core/theme/colors';
 import { Icon } from '@/shared/ui';
+import { money } from '@/shared/utils/money';
 
 import type { Option, OptionGroup } from '../models/itemOptions';
-import { money } from '../models/restaurantDetails';
 
 type Props = {
   group: OptionGroup;

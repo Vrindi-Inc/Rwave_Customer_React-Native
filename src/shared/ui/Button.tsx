@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
 import { fonts } from '@/core/theme/brand';
 import { colors } from '@/core/theme/colors';
+import { useIsSmallPhone } from '@/shared/hooks/useIsNarrow';
 
 type Props = {
   title: string;
@@ -24,6 +25,7 @@ export function Button({
   disabled = false,
 }: Props) {
   const isPrimary = variant === 'primary';
+  const isSmallPhone = useIsSmallPhone();
   const isBlocked = disabled || loading;
 
   return (
@@ -37,6 +39,7 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         size === 'small' && styles.small,
+        isSmallPhone && styles.smallPhone,
         isPrimary ? styles.primary : styles.outline,
         pressed && (isPrimary ? styles.primaryPressed : styles.outlinePressed),
         disabled && !loading && styles.disabled,
@@ -47,7 +50,16 @@ export function Button({
       ) : (
         <>
           {icon}
-          <Text style={[styles.title, size === 'small' && styles.smallTitle, isPrimary && styles.primaryTitle]}>{title}</Text>
+          <Text
+            style={[
+              styles.title,
+              isSmallPhone && styles.smallPhoneTitle,
+              size === 'small' && styles.smallTitle,
+              isPrimary && styles.primaryTitle,
+            ]}
+          >
+            {title}
+          </Text>
         </>
       )}
     </Pressable>
@@ -74,7 +86,16 @@ const styles = StyleSheet.create({
   outline: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   outlinePressed: { backgroundColor: colors.pressed },
   disabled: { opacity: 0.5 },
-  title: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 22, color: colors.text },
+  title: {
+    flexShrink: 1,
+    textAlign: 'center',
+    fontFamily: fonts.bold,
+    fontSize: 15,
+    lineHeight: 22,
+    color: colors.text,
+  },
+  smallPhone: { paddingHorizontal: 8 },
+  smallPhoneTitle: { fontSize: 14, lineHeight: 20 },
   smallTitle: { fontSize: 13, lineHeight: 20 },
   primaryTitle: { color: colors.onPrimary },
 });

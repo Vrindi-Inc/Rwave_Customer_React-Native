@@ -26,6 +26,8 @@ export default function MainLayout() {
   return (
     <>
       <Tabs
+        // Back from the cart goes to the page before it.
+        backBehavior="history"
         screenOptions={{
           header: ({ options }) => <AppHeader title={options.title} />,
           sceneStyle: { backgroundColor: colors.background },
@@ -55,6 +57,8 @@ export default function MainLayout() {
             }}
           />
         ))}
+        {/* Has its own header, and no button in the navigation bar. */}
+        <Tabs.Screen name="cart" options={{ href: null, headerShown: false }} />
       </Tabs>
       <LocationSheet />
       <OrderSheet />

@@ -11,13 +11,26 @@ import { MenuItemRow } from './MenuItemRow';
 type Props = {
   section: MenuSection;
   currency: string;
+  /** How many of each item are in the cart. */
+  quantities: Record<string, number>;
+  /** False outside the delivery area. */
+  canAdd: boolean;
   onOpen: (item: MenuItem) => void;
+  onChange: (item: MenuItem, by: 1 | -1) => void;
   /** Tells the page where the category is, to jump to it. */
   onPlaced: (key: string, top: number) => void;
 };
 
-/** One category with its items. It is only drawn again when its own items change. */
-export const MenuCategory = memo(function MenuCategory({ section, currency, onOpen, onPlaced }: Props) {
+/** One category with its items. It is only drawn again when its items or the cart change. */
+export const MenuCategory = memo(function MenuCategory({
+  section,
+  currency,
+  quantities,
+  canAdd,
+  onOpen,
+  onChange,
+  onPlaced,
+}: Props) {
   const { key, title, description, items } = section;
 
   return (
@@ -30,7 +43,15 @@ export const MenuCategory = memo(function MenuCategory({ section, currency, onOp
       </View>
       {description && <Text style={styles.description}>{tidy(description)}</Text>}
       {items.map((item) => (
-        <MenuItemRow key={item.key} item={item} currency={currency} onOpen={onOpen} />
+        <MenuItemRow
+          key={item.key}
+          item={item}
+          currency={currency}
+          quantity={quantities[item.key] ?? 0}
+          canAdd={canAdd}
+          onOpen={onOpen}
+          onChange={onChange}
+        />
       ))}
     </View>
   );

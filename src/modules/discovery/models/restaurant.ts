@@ -27,11 +27,11 @@ export function cityText({ city, region }: Restaurant) {
   return [city, region].filter(Boolean).join(', ');
 }
 
-/** "2.4 miles", or null when the API sends no miles. */
+/** "2.4 miles away", or null when the API sends no miles. */
 export function milesText({ distanceMiles }: Restaurant) {
   if (distanceMiles == null) return null;
   const miles = Math.round(distanceMiles * 10) / 10;
-  return miles === 1 ? '1 mile' : `${miles} miles`;
+  return `${miles} ${miles === 1 ? 'mile' : 'miles'} away`;
 }
 
 /** Groups by city. Cities and restaurants keep the order of the API. */

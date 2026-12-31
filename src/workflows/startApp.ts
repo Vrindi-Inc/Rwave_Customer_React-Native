@@ -1,4 +1,5 @@
 import { useSession } from '@/core/session/sessionStore';
+import { useCart } from '@/modules/cart';
 import { useLocation } from '@/modules/location';
 import { useOrderChoice } from '@/modules/ordering';
 
@@ -8,6 +9,7 @@ export async function startApp(): Promise<void> {
     useSession.getState().restore(),
     useLocation.getState().restore(),
     useOrderChoice.getState().restore(),
+    useCart.getState().restore(),
   ]);
   // Next step: load the theme.
 
@@ -18,6 +20,7 @@ export async function startApp(): Promise<void> {
   useSession.subscribe((now, before) => {
     if (before.status !== 'signedIn' && now.status === 'signedIn') downloadAddresses();
     if (before.status === 'signedIn' && now.status === 'signedOut') {
+      useCart.getState().clear();
       useLocation
         .getState()
         .clear()

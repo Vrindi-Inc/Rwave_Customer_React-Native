@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 import { readChoice, removeChoice, writeChoice } from '../api/orderStorage';
-import { defaultChoice, toDraft, upToDate, type OrderChoice } from '../models/orderChoice';
+import { defaultChoice, toDraft, upToDate, type OrderChoice, type OrderType } from '../models/orderChoice';
 
 type OrderChoiceState = {
   /** The confirmed choice, or null when the customer has not chosen yet. */
@@ -10,10 +10,13 @@ type OrderChoiceState = {
   draft: OrderChoice;
   isSheetOpen: boolean;
   restore: () => Promise<void>;
-  openSheet: () => void;
+  /** Give a type to open the pop-up with it. */
+  openSheet: (type?: OrderType) => void;
   closeSheet: () => void;
   change: (part: Partial<OrderChoice>) => void;
   confirm: () => Promise<void>;
+  /** Changes only the type, at once and without the pop-up. The time stays. */
+  setType: (type: OrderType) => Promise<void>;
   clear: () => Promise<void>;
 };
 
@@ -26,8 +29,10 @@ export const useOrderChoice = create<OrderChoiceState>()((set, get) => ({
   /** Runs at app start. */
   restore: async () => set({ choice: await readChoice() }),
 
-  openSheet: () =>
-    set({ isSheetOpen: true, draft: toDraft(get().choice ?? defaultChoice, new Date()) }),
+  openSheet: (type) => {
+    const draft = toDraft(get().choice ?? defaultChoice, new Date());
+    set({ isSheetOpen: true, draft: type ? { ...draft, type } : draft });
+  },
   closeSheet: () => set({ isSheetOpen: false }),
   change: (part) => set({ draft: { ...get().draft, ...part } }),
 
@@ -35,6 +40,17 @@ export const useOrderChoice = create<OrderChoiceState>()((set, get) => ({
     const choice = upToDate(get().draft, new Date());
     await writeChoice(choice);
     set({ choice, isSheetOpen: false });
+  },
+
+  setType: async (type) => {
+    const choice = upToDate({ ...(get().choice ?? defaultChoice), type }, new Date());
+    set({ choice });
+    try {
+      await writeChoice(choice);
+    } catch (cause) {
+      // The choice still counts until the app is closed.
+      console.warn('Saving the order choice failed', cause);
+    }
   },
 
   /** Runs at sign out. */

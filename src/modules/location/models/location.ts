@@ -26,6 +26,8 @@ export type SelectedLocation = {
   /** Where the phone is, or where the saved address is. */
   latitude?: number;
   longitude?: number;
+  /** Only for the current location. A saved address has its own. */
+  zip?: string;
   /** Set when it is one of the saved addresses. */
   addressId?: string;
 };

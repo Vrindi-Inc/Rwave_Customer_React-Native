@@ -1,3 +1,7 @@
+import type { OrderCharges } from '@/shared/contracts/cart';
+import { money } from '@/shared/utils/money';
+
+import type { DeliveryArea } from './deliveryArea';
 import { openingToday, type BusinessDay, type Holiday } from './openingHours';
 
 /** GET /restaurants/{storeId}. Only the parts that the app uses. */
@@ -16,6 +20,7 @@ type OrderRule = {
   extraCharge: string | null;
   maxDistance: string | null;
   includedZipCodes: string[] | null;
+  excludedZipCodes: string[] | null;
   distanceCharges: { extraCharge: string }[] | null;
 };
 
@@ -32,6 +37,10 @@ export type ContactAnswer = {
   city: string;
   state: string;
   zip: string;
+  latitude: string | null;
+  longitude: string | null;
+  /** Sales tax in percent, such as 6.25. The API does not send it yet. */
+  taxRate?: number | string | null;
   businessHours: BusinessDay[];
   holidays: Holiday[];
 };
@@ -52,16 +61,15 @@ export type RestaurantDetails = {
   pickupMinutes: number | null;
   deliveryMinutes: number | null;
   deliveryFee: string | null;
+  charges: OrderCharges;
   minimumOrder: string | null;
+  minimumOrderAmount: number | null;
   /** "3 miles": how far the restaurant delivers. */
   deliveryDistance: string | null;
   /** The restaurant delivers only here. Empty when it does not use zip codes. */
   deliveryZipCodes: string[];
+  deliveryArea: DeliveryArea;
 };
-
-export function money(currency: string, amount: number) {
-  return currency + amount.toFixed(2);
-}
 
 export function toRestaurantDetails(
   restaurant: RestaurantAnswer,
@@ -78,7 +86,8 @@ export function toRestaurantDetails(
   );
   const area = deliveryRule(configuration, 'Delivery Area');
   const miles = Number(area?.maxDistance);
-  const minimum = deliveryRule(configuration, 'Minimum Delivery Amount')?.orderAmount;
+  const fees = deliveryFees(configuration);
+  const minimum = Number(deliveryRule(configuration, 'Minimum Delivery Amount')?.orderAmount);
 
   return {
     storeId: restaurant.storeId,
@@ -93,10 +102,23 @@ export function toRestaurantDetails(
     isDeliveryEnabled: restaurant.fulfilment.isDeliveryEnabled,
     pickupMinutes: minutesOf(configuration, 'BusinessHoursDeltaInMinutesForPickup'),
     deliveryMinutes: minutesOf(configuration, 'BusinessHoursDeltaInMinutes'),
-    deliveryFee: deliveryFee(configuration),
-    minimumOrder: Number(minimum) > 0 ? money(currency, Number(minimum)) : null,
+    deliveryFee: feeText(currency, fees),
+    charges: {
+      deliveryFee: singleFee(fees),
+      taxRate: taxRateOf(contact),
+      state: contact.state,
+    },
+    minimumOrder: minimum > 0 ? money(currency, minimum) : null,
+    minimumOrderAmount: minimum > 0 ? minimum : null,
     deliveryDistance: miles > 0 ? `${miles} ${miles === 1 ? 'mile' : 'miles'}` : null,
     deliveryZipCodes: area?.includedZipCodes ?? [],
+    deliveryArea: {
+      zipCodes: area?.includedZipCodes ?? [],
+      excludedZipCodes: area?.excludedZipCodes ?? [],
+      maxMiles: miles > 0 ? miles : null,
+      latitude: degrees(contact.latitude),
+      longitude: degrees(contact.longitude),
+    },
   };
 }
 
@@ -114,18 +136,39 @@ function minutesOf({ settings }: ConfigurationAnswer, name: string) {
   return minutes > 0 ? minutes : null;
 }
 
-/** The charge by distance comes before the fixed charge. "$3.00", or "$3.00–$5.00". */
-function deliveryFee(configuration: ConfigurationAnswer) {
+/** The charge by distance comes before the fixed charge. Empty without a fee. */
+function deliveryFees(configuration: ConfigurationAnswer) {
   const byDistance = deliveryRule(configuration, 'Delivery Charge Based On Distance');
   const fixed = deliveryRule(configuration, 'Delivery Charge');
   const texts = byDistance?.distanceCharges?.map((item) => item.extraCharge) ?? [];
   if (texts.length === 0 && fixed?.extraCharge) texts.push(fixed.extraCharge);
-  const charges = texts.map(Number).filter(Number.isFinite);
-  if (charges.length === 0) return null;
+  return texts.map(Number).filter(Number.isFinite);
+}
 
-  const low = money(configuration.currency, Math.min(...charges));
-  const high = money(configuration.currency, Math.max(...charges));
+/** "$3.00", or "$3.00–$5.00" when it depends on the distance. */
+function feeText(currency: string, fees: number[]) {
+  if (fees.length === 0) return null;
+  const low = money(currency, Math.min(...fees));
+  const high = money(currency, Math.max(...fees));
   return low === high ? low : `${low}–${high}`;
+}
+
+function singleFee(fees: number[]) {
+  if (fees.length === 0) return 0;
+  return fees.every((fee) => fee === fees[0]) ? fees[0] : null;
+}
+
+/** Text in the API. null when it is empty or not a number. */
+function degrees(text: string | null) {
+  const value = Number(text);
+  return text && Number.isFinite(value) ? value : null;
+}
+
+/** 0 is a real rate: some states have no sales tax. */
+function taxRateOf({ taxRate }: ContactAnswer) {
+  if (taxRate === undefined || taxRate === null || taxRate === '') return null;
+  const rate = Number(taxRate);
+  return rate >= 0 ? rate : null;
 }
 
 /** Some restaurants have the full address in the first line, so the city is not added twice. */

@@ -6,10 +6,12 @@ import { colors } from '@/core/theme/colors';
 
 import { RoundButton } from './RoundButton';
 
-type Props = { onNotifications: () => void; onCart: () => void };
+type CartProps = { cartCount: number; onCart: () => void };
+type TopBarProps = CartProps & { onNotifications: () => void };
+type TitleBarProps = CartProps & { title: string };
 
 /** Home: logo, bell and cart. */
-export function TopBar({ onNotifications, onCart }: Props) {
+export function TopBar({ cartCount, onNotifications, onCart }: TopBarProps) {
   return (
     <View style={styles.bar}>
       <Image source={require('@/assets/images/logo.png')} style={styles.logo} />
@@ -17,19 +19,19 @@ export function TopBar({ onNotifications, onCart }: Props) {
         Restaurant<Text style={styles.nameAccent}>Wave</Text>
       </Text>
       <RoundButton icon="bell" label="Notifications" onPress={onNotifications} />
-      <RoundButton icon="cart" label="Cart" onPress={onCart} />
+      <RoundButton icon="cart" label="Cart" count={cartCount} onPress={onCart} />
     </View>
   );
 }
 
 /** Other pages: the page title and the cart. */
-export function TitleBar({ title, onCart }: { title: string; onCart: () => void }) {
+export function TitleBar({ title, cartCount, onCart }: TitleBarProps) {
   return (
     <View style={styles.bar}>
       <Text style={styles.title} numberOfLines={1} accessibilityRole="header">
         {title}
       </Text>
-      <RoundButton icon="cart" label="Cart" onPress={onCart} />
+      <RoundButton icon="cart" label="Cart" count={cartCount} onPress={onCart} />
     </View>
   );
 }

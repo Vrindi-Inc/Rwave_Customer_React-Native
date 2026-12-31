@@ -1,4 +1,4 @@
-import { money } from './restaurantDetails';
+import { money } from '@/shared/utils/money';
 
 type Variant = { key: string; name: string; price: number; isAvailable: boolean };
 

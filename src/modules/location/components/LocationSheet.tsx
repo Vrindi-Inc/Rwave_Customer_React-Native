@@ -7,7 +7,7 @@ import type { Address } from '../models/location';
 import { AddressForm } from './AddressForm';
 import { LocationChoices } from './LocationChoices';
 
-/** "Choose your location". Opens over any tab, from the header or the Home card. */
+/** "Choose your location". Opens over any tab, from Profile or a restaurant. */
 export function LocationSheet() {
   const { selected, isSheetOpen, closeSheet } = useLocation();
   // The address being edited, 'new' for a new one, or null for the list of choices.

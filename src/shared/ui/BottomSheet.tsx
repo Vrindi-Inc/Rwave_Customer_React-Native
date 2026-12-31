@@ -66,11 +66,7 @@ export function BottomSheet({
                 <Text style={styles.title} accessibilityRole="header">
                   {title}
                 </Text>
-                {subtitle && (
-                  <Text style={styles.subtitle} numberOfLines={1}>
-                    {subtitle}
-                  </Text>
-                )}
+                {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
               </View>
               <RoundButton icon="close" label="Close" onPress={onClose} color={colors.pressed} />
             </View>
